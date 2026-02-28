@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>VIP Grind Tracker</title>
+
+<style>
+
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:25px;
+}
+
+.container{
+    max-width:600px;
+    margin:auto;
+}
+
+.panel{
+    background:#1e293b;
+    padding:20px;
+    border-radius:14px;
+    margin-top:20px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:12px;
+    border-radius:8px;
+    border:none;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:18px;
+    background:#22c55e;
+    border:none;
+    border-radius:10px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:18px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.timer{
+    color:#38bdf8;
+    margin-top:12px;
+}
+
+.dropdown{
+    cursor:pointer;
+    font-weight:bold;
+    margin-top:25px;
+    padding:15px;
+    background:#0f172a;
+    border:1px solid #22c55e;
+    border-radius:10px;
+}
+
+.content{
+    display:none;
+    margin-top:15px;
+}
+
+.cta a{
+    display:block;
+    background:#1e293b;
+    border:1px solid #22c55e;
+    padding:22px;
+    border-radius:14px;
+    text-decoration:none;
+    color:white;
+    font-size:20px;
+    margin-top:50px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>VIP Grind Tracker</h1>
+
+<div class="panel">
+
+<h3>Select VIP Level</h3>
+
+<select id="vipLevel">
+<option value="0.0007">Bronze</option>
+<option value="0.0010">Silver</option>
+<option value="0.0013">Gold</option>
+<option value="0.0018">Platinum</option>
+<option value="0.0025">Diamond</option>
+</select>
+
+<p id="vipDisplay">Current VIP: Bronze</p>
+
+<input id="wager" type="number" placeholder="Enter Wager Amount">
+<input id="profitLoss" type="number" placeholder="Enter Profit (+) or Loss (-)" value="0">
+
+<button onclick="calculate()">Estimate Bonus</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<!-- Weekly Dropdown -->
+<div class="dropdown" onclick="toggle('weeklyContent')">
+Weekly Bonus Tracker ▼
+</div>
+
+<div id="weeklyContent" class="content panel">
+
+<p>Weekly Bonus Countdown (Saturday ~ 8 AM ET)</p>
+<div id="weeklyTimer" class="timer"></div>
+
+</div>
+
+<!-- Monthly Dropdown -->
+<div class="dropdown" onclick="toggle('monthlyContent')">
+Monthly Bonus Tracker ▼
+</div>
+
+<div id="monthlyContent" class="content panel">
+
+<p>Monthly Bonus Countdown (15th of Month)</p>
+<div id="monthlyTimer" class="timer"></div>
+
+</div>
+
+<!-- CTA -->
+<div class="cta">
+<a href="https://stake.com/?c=oaMn3XsJ" target="_blank">
+🎰 Start Your VIP Grind at Stake
+<br>
+<span style="font-size:14px;color:#22c55e;">
+Track reward potential anonymously
+</span>
+</a>
+</div>
+
+</div>
+
+<script>
+
+/* Dropdown Toggle */
+
+function toggle(id){
+let el=document.getElementById(id);
+el.style.display = el.style.display==="block" ? "none" : "block";
+}
+
+/* VIP Display */
+
+document.getElementById("vipLevel").addEventListener("change",function(){
+let text=this.options[this.selectedIndex].text;
+document.getElementById("vipDisplay").innerHTML="Current VIP: "+text;
+});
+
+/* Calculator */
+
+function calculate(){
+
+let multiplier=parseFloat(document.getElementById("vipLevel").value);
+let wager=parseFloat(document.getElementById("wager").value);
+let pnl=parseFloat(document.getElementById("profitLoss").value);
+
+if(!wager){
+alert("Enter wager amount");
+return;
+}
+
+let bonus=wager*multiplier;
+
+/* Loss increases bonus slightly */
+if(pnl<0){
+bonus+=Math.abs(pnl)*0.0015;
+}else if(pnl>0){
+bonus*=0.5;
+}
+
+document.getElementById("result").innerHTML=
+"Estimated Bonus: $" + bonus.toFixed(2);
+}
+
+/* Live Countdown Timer */
+
+function updateTimers(){
+
+let now=new Date();
+
+/* Approximate ET (UTC-5) */
+let utc=now.getTime()+(now.getTimezoneOffset()*60000);
+let et=new Date(utc-(5*3600000));
+
+/* Weekly Saturday 8 AM */
+let weekTarget=new Date(et);
+weekTarget.setDate(et.getDate()+(6-et.getDay()+7)%7);
+weekTarget.setHours(8,0,0,0);
+
+let wdiff=weekTarget-et;
+if(wdiff<0) wdiff+=7*86400000;
+
+let wd=Math.floor(wdiff/86400000);
+let wh=Math.floor((wdiff%86400000)/3600000);
+let wm=Math.floor((wdiff%3600000)/60000);
+
+document.getElementById("weeklyTimer").innerHTML=
+wd+"d "+wh+"h "+wm+"m until bonus";
+
+
+
+/* Monthly 15th */
+let monthTarget=new Date(et.getFullYear(),et.getMonth(),15,0,0,0);
+
+if(et.getDate()>15){
+monthTarget.setMonth(monthTarget.getMonth()+1);
+}
+
+let mdiff=monthTarget-et;
+
+let md=Math.floor(mdiff/86400000);
+let mh=Math.floor((mdiff%86400000)/3600000);
+let mm=Math.floor((mdiff%3600000)/60000);
+
+document.getElementById("monthlyTimer").innerHTML=
+md+"d "+mh+"h "+mm+"m until bonus";
+
+}
+
+setInterval(updateTimers,1000);
+updateTimers();
+
+</script>
+
+</body>
+</html>
